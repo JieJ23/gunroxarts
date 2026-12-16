@@ -1,7 +1,7 @@
 import Background from "../Components/Background";
 import { Link } from "react-router-dom";
-import { teambattles } from "../Data/Outpost";
-import { matches } from "../Data/battles";
+import teambattles from "../Data/Outpost.json";
+import matches from "../Data/battles.json";
 
 const allTeamPlayer = [
   ...new Set(
@@ -47,8 +47,8 @@ export default function Stats() {
   return (
     <div className="font-[Ubuntu] text-[12px] md:text-[13px] text-gray-300">
       <Background />
-      <img src="gunrox_icon.png" alt="GUNROX ICON" className="mx-auto w-25" draggable={false} />
-      <div className="text-center flex justify-center gap-1">
+      <img src="logo.png" alt="GUNHITS ICON" className="mx-auto w-30" draggable={false} />
+      <div className="text-center flex justify-center gap-1 my-8">
         <Link to={`/`}>
           <div className="p-2 border border-white/20 rounded text-white bg-black px-4">Homepage</div>
         </Link>

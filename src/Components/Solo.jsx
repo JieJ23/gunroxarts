@@ -1,20 +1,44 @@
-import { matches } from "../Data/battles";
+import matches from "../Data/battles.json";
 import { Link } from "react-router-dom";
 import { useState, useMemo } from "react";
 import BarGraph from "./BarGraph";
 
+const ITEMS_PER_PAGE = 16;
+const THUMB_SIZES = ["maxresdefault", "sddefault", "hqdefault"];
+
 export function getYTid(text) {
-  return text.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/)[1];
+  return text?.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/)?.[1] ?? "";
+}
+
+export function Thumb({ link }) {
+  const id = getYTid(link);
+  const [size, setSize] = useState(0);
+
+  const next = () => setSize((s) => Math.min(s + 1, THUMB_SIZES.length - 1));
+
+  return (
+    <img
+      src={`https://img.youtube.com/vi/${id}/${THUMB_SIZES[size]}.jpg`}
+      alt="Gameplay Video"
+      className="aspect-video rounded"
+      loading="lazy"
+      draggable={false}
+      onError={next}
+      onLoad={(e) => {
+        // YouTube sometimes serves the 120x90 gray placeholder with a 200 status
+        if (e.currentTarget.naturalWidth <= 120 && size < THUMB_SIZES.length - 1) next();
+      }}
+    />
+  );
 }
 
 export default function Solo() {
   const [pageIndex, setPageIndex] = useState(1); // current page
 
-  const sortedByDate = matches.sort((a, b) => new Date(b.time) - new Date(a.time));
+  const sortedByDate = useMemo(() => [...matches].sort((a, b) => new Date(b.time) - new Date(a.time)), []);
 
   // Pagnition
-  const ITEMS_PER_PAGE = 20;
-  const TOTAL_Page = Math.ceil(sortedByDate.length / 20);
+  const TOTAL_Page = Math.ceil(sortedByDate.length / ITEMS_PER_PAGE);
 
   const paginatedData = useMemo(() => {
     const start = (pageIndex - 1) * ITEMS_PER_PAGE;
@@ -56,7 +80,7 @@ export default function Solo() {
   return (
     <div className="w-full max-w-400 mx-auto">
       {/* Graph & List */}
-      <div className="flex flex-col md:flex-row gap-1 my-4 text-[12px] p-1">
+      {/* <div className="flex flex-col md:flex-row gap-1 my-4 text-[12px] p-1">
         <div className="flex flex-col sm:flex-row md:flex-col gap-1 w-full">
           <div className="bg-black/80 rounded p-2 relative">
             <div className="py-1 text-center">Most 1x1 Art Games Won 2026 / Account.</div>
@@ -111,19 +135,13 @@ export default function Solo() {
           </div>
           <BarGraph data={appearStats} />
         </div>
-      </div>
+      </div> */}
       {/* Graph & List */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-1 p-1">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-1 p-1">
         {paginatedData.map((obj, ind) => (
-          <div className="rounded-sm p-1 relative">
+          <div key={`${obj.link}-${ind}`} className="rounded-sm p-1 relative">
             <div className="absolute w-full h-full top-0 right-0 -z-10 bg-center bg-cover" />
-            <img
-              src={`https://img.youtube.com/vi/${getYTid(obj.link)}/maxresdefault.jpg`}
-              alt="Gameplay Video"
-              className="aspect-video rounded border border-black/80"
-              loading="lazy"
-              draggable={false}
-            />
+            <Thumb link={obj.link} />
             <div className="text-wrap text-center line-clamp-1 text-white text-[11px]">
               <div>
                 {`${obj.p1} vs ${obj.p2}`} @ {obj.map} {obj.time}
